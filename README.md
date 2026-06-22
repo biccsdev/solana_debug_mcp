@@ -108,6 +108,128 @@ Example configuration:
 
 Restart Claude Desktop after editing the config.
 
+## Other Client Config Examples
+
+All examples assume you already ran:
+
+```bash
+pnpm install
+pnpm run build
+```
+
+Replace `/absolute/path/to/solanaDebug` with your local checkout path. Prefer passing secrets through the client config or process environment instead of committing them to source control.
+
+### Codex
+
+Codex reads MCP servers from `~/.codex/config.toml`.
+
+```toml
+[mcp_servers.solana-debug]
+command = "node"
+args = ["/absolute/path/to/solanaDebug/dist/index.js"]
+startup_timeout_sec = 10
+tool_timeout_sec = 60
+
+[mcp_servers.solana-debug.env]
+HELIUS_API_KEY = "your-helius-api-key"
+SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
+```
+
+If you keep `.env` in the project root, you can omit the `env` table and set `cwd` so the server loads the local `.env` file:
+
+```toml
+[mcp_servers.solana-debug]
+command = "node"
+args = ["dist/index.js"]
+cwd = "/absolute/path/to/solanaDebug"
+startup_timeout_sec = 10
+tool_timeout_sec = 60
+```
+
+### VS Code
+
+VS Code can use a workspace `.vscode/mcp.json` or user-level MCP config.
+
+```json
+{
+  "servers": {
+    "solana-debug": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/absolute/path/to/solanaDebug/dist/index.js"],
+      "env": {
+        "HELIUS_API_KEY": "your-helius-api-key",
+        "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
+      }
+    }
+  }
+}
+```
+
+For a workspace-local setup:
+
+```json
+{
+  "servers": {
+    "solana-debug": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["dist/index.js"],
+      "cwd": "/absolute/path/to/solanaDebug"
+    }
+  }
+}
+```
+
+### Hermes Agent
+
+Hermes Agent uses `mcp_servers` in its YAML config. Hermes intentionally filters environment variables for stdio servers, so include any RPC secrets explicitly.
+
+```yaml
+mcp_servers:
+  solana-debug:
+    command: "node"
+    args:
+      - "/absolute/path/to/solanaDebug/dist/index.js"
+    env:
+      HELIUS_API_KEY: "your-helius-api-key"
+      SOLANA_RPC_URL: "https://api.mainnet-beta.solana.com"
+    enabled: true
+    timeout: 120
+    connect_timeout: 60
+    tools:
+      resources: false
+      prompts: false
+```
+
+### OpenClaw
+
+OpenClaw-managed MCP servers can be configured under `mcp.servers`. If sandbox tool filtering is enabled, allow MCP plugin tools via `bundle-mcp` or `group:plugins`.
+
+```json5
+{
+  mcp: {
+    servers: {
+      "solana-debug": {
+        command: "node",
+        args: ["/absolute/path/to/solanaDebug/dist/index.js"],
+        env: {
+          HELIUS_API_KEY: "your-helius-api-key",
+          SOLANA_RPC_URL: "https://api.mainnet-beta.solana.com",
+        },
+      },
+    },
+  },
+  tools: {
+    sandbox: {
+      tools: {
+        alsoAllow: ["bundle-mcp"],
+      },
+    },
+  },
+}
+```
+
 ## MCP Tools
 
 ### simulate_transaction
